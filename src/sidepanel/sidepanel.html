@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>美团开店宝实时监控面板</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="title-wrap">
+        <h1>开店宝客服助手</h1>
+        <span id="conn-badge" class="badge badge-muted">检测中...</span>
+      </div>
+      <div class="header-actions">
+        <button id="toggle-btn" class="btn btn-primary">开启中</button>
+        <button id="open-options-btn" class="btn btn-ghost" title="完整设置">设置</button>
+      </div>
+    </header>
+
+    <div id="alert-banner" class="alert-banner hidden">
+      <span id="alert-text"></span>
+      <button id="clear-alert-btn" class="btn btn-sm">已知晓</button>
+    </div>
+
+    <div id="dom-diag-line" class="card" style="padding:8px 12px;font-size:12px;color:#374151;background:#f9fafb;">
+      页面DOM诊断：等待连接美团页面...
+    </div>
+
+    <section class="card grid-2">
+      <div class="stat-box">
+        <div class="label">15分钟安全刷新倒计时</div>
+        <div id="refresh-countdown" class="big-value">--:--</div>
+        <div id="refresh-sub" class="sub-text">定时保活未开启</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+          <button id="refresh-now-btn" class="btn btn-outline btn-sm">立即安全刷新</button>
+          <button id="detach-window-btn" class="btn btn-outline btn-sm" title="将美团页分离成独立挂机窗口防切标签降频">独立挂机窗</button>
+          <button id="toggle-auto-open-btn" class="btn btn-outline btn-sm" title="检测到未打开的未读会话时自动点开并回复">自动开未读: 开启</button>
+        </div>
+      </div>
+      <div class="stat-box">
+        <div class="label">当前命中时段</div>
+        <div id="active-slot-name" class="slot-value">检测中</div>
+        <div id="active-slot-range" class="sub-text">--:-- ~ --:--</div>
+        <div class="sub-text mt-6">防风控随机延时: <strong>1.0s ~ 3.0s</strong></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>今日数据概览</h2>
+        <span id="today-date" class="sub-text"></span>
+      </div>
+      <div class="metrics-row">
+        <div class="metric">
+          <span class="m-num" id="stat-lead">0</span>
+          <span class="m-label">引流首响</span>
+        </div>
+        <div class="metric">
+          <span class="m-num" id="stat-split">0</span>
+          <span class="m-label">分段发送</span>
+        </div>
+        <div class="metric">
+          <span class="m-num" id="stat-qr">0</span>
+          <span class="m-label">问候+二维码</span>
+        </div>
+        <div class="metric">
+          <span class="m-num" id="stat-kw-followup">0</span>
+          <span class="m-label">关键词兜底</span>
+        </div>
+        <div class="metric">
+          <span class="m-num" id="stat-followup">0</span>
+          <span class="m-label">通用兜底</span>
+        </div>
+        <div class="metric">
+          <span class="m-num danger" id="stat-alerts">0</span>
+          <span class="m-label">风控/告警</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>微信号今日额度</h2>
+        <button id="manage-pool-btn" class="link-btn">管理号池</button>
+      </div>
+      <div id="wechat-pool-list" class="pool-list"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>页面元素快速绑定</h2>
+        <button id="open-mock-btn" class="link-btn">打开模拟测试页</button>
+      </div>
+      <div class="picker-grid">
+        <button class="btn btn-outline btn-sm picker-btn" data-field="chatInput">点选输入框</button>
+        <button class="btn btn-outline btn-sm picker-btn" data-field="sendButton">点选发送按钮</button>
+        <button class="btn btn-outline btn-sm picker-btn" data-field="messageListContainer">点选消息区</button>
+        <button class="btn btn-outline btn-sm picker-btn" data-field="customerMessageItem">点选客户气泡</button>
+        <button class="btn btn-outline btn-sm picker-btn" data-field="imageFileInput">点选图片控件</button>
+        <button class="btn btn-outline btn-sm picker-btn" data-field="activeSessionName">点选客户名</button>
+      </div>
+      <div id="picker-status" class="sub-text mt-6"></div>
+    </section>
+
+    <section class="card logs-card">
+      <div class="section-head">
+        <h2>实时回复日志</h2>
+        <div class="log-actions">
+          <button id="export-logs-btn" class="link-btn">导出</button>
+          <button id="clear-logs-btn" class="link-btn">清空</button>
+        </div>
+      </div>
+      <div class="filter-tabs" id="log-filters">
+        <button class="tab active" data-cat="all">全部</button>
+        <button class="tab" data-cat="lead">引流</button>
+        <button class="tab" data-cat="split">分段</button>
+        <button class="tab" data-cat="qr">二维码</button>
+        <button class="tab" data-cat="keyword_follow_up">关键词兜底</button>
+        <button class="tab" data-cat="follow_up">通用兜底</button>
+        <button class="tab" data-cat="refresh">刷新</button>
+        <button class="tab" data-cat="notify">通知</button>
+        <button class="tab" data-cat="alert">告警</button>
+      </div>
+      <div id="logs-list" class="logs-list"></div>
+    </section>
+  </div>
+
+  <script src="../shared/constants.js"></script>
+  <script src="../shared/utils.js"></script>
+  <script src="../shared/routing.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

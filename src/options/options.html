@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>美团开店宝自动回复助手 · 完整设置</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <h2>开店宝助手</h2>
+        <p>Edge/Chrome MV3 · v1.2</p>
+      </div>
+      <nav class="nav">
+        <button class="nav-btn active" data-tab="general">基础与保活设置</button>
+        <button class="nav-btn" data-tab="wechat">微信号池与二维码</button>
+        <button class="nav-btn" data-tab="timerules">分时段排班路由</button>
+        <button class="nav-btn" data-tab="followup">两类兜底与名单</button>
+        <button class="nav-btn" data-tab="selectors">开店宝元素适配</button>
+        <button class="nav-btn" data-tab="notify">二期：iOS响铃与企微通知</button>
+      </nav>
+      <div class="sidebar-footer">
+        <button id="save-all-btn" class="btn btn-primary full-width">保存全部设置</button>
+        <div id="save-toast" class="save-toast hidden">已保存</div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <!-- Tab 1: General & Auto-refresh -->
+      <section class="tab-panel active" id="tab-general">
+        <h1>基础规则与 15 分钟保活刷新</h1>
+
+        <div class="card">
+          <h3>运行总控与保活刷新</h3>
+          <div class="form-grid">
+            <label class="field checkbox-field">
+              <input type="checkbox" id="set-enabled" />
+              <span>启用美团开店宝实时监测与自动回复</span>
+            </label>
+            <label class="field checkbox-field">
+              <input type="checkbox" id="set-autorefresh-enabled" />
+              <span>启用定时安全刷新页面（防超时假死）</span>
+            </label>
+            <label class="field">
+              <span>定时刷新周期（分钟，默认 15）</span>
+              <input type="number" id="set-refresh-interval" min="1" max="120" />
+            </label>
+            <label class="field">
+              <span>忙碌顺延间隔（秒，默认 30）</span>
+              <input type="number" id="set-busy-defer" min="15" max="300" />
+            </label>
+            <label class="field">
+              <span>人工打字避让保护期（秒，默认 10）</span>
+              <input type="number" id="set-idle-seconds" min="3" max="60" />
+            </label>
+            <label class="field checkbox-field">
+              <input type="checkbox" id="set-reload-disconnect" />
+              <span>检测到“连接断开/页面超时”提示时立即刷新</span>
+            </label>
+            <label class="field checkbox-field">
+              <input type="checkbox" id="set-stop-login" />
+              <span>检测到掉登录跳转登录页时立即停刷并告警</span>
+            </label>
+            <label class="field checkbox-field">
+              <input type="checkbox" id="set-auto-switch-unread" />
+              <span>检测到未打开的未读会话时，自动点开并回复（默认开启，人工输入时自动避让）</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>拟人化随机延时规范（毫秒，严禁固定 1 秒）</h3>
+          <p class="hint">每次发送都会在最小值与最大值之间重新随机采样毫秒值（默认 1000 ~ 3000ms）。</p>
+          <div class="form-grid">
+            <label class="field">
+              <span>首响延时区间 (ms)</span>
+              <div class="range-inputs">
+                <input type="number" id="delay-reply-min" min="1000" max="10000" /> ~
+                <input type="number" id="delay-reply-max" min="1000" max="15000" />
+              </div>
+            </label>
+            <label class="field">
+              <span>分段微信号段间延时 (ms)</span>
+              <div class="range-inputs">
+                <input type="number" id="delay-seg-min" min="1000" max="10000" /> ~
+                <input type="number" id="delay-seg-max" min="1000" max="15000" />
+              </div>
+            </label>
+            <label class="field">
+              <span>先问候再发二维码间隔 (ms)</span>
+              <div class="range-inputs">
+                <input type="number" id="delay-qr-min" min="1000" max="10000" /> ~
+                <input type="number" id="delay-qr-max" min="1000" max="15000" />
+              </div>
+            </label>
+            <label class="field">
+              <span>冷却期后续兜底回复延时 (ms)</span>
+              <div class="range-inputs">
+                <input type="number" id="delay-follow-min" min="1000" max="10000" /> ~
+                <input type="number" id="delay-follow-max" min="1000" max="15000" />
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>防重冷却与风控熔断</h3>
+          <div class="form-grid">
+            <label class="field">
+              <span>微信号冷却模式</span>
+              <select id="set-cooldown-mode">
+                <option value="calendar_day">按自然日冷却（推荐：昨日客户今日首次咨询仍必发引流）</option>
+                <option value="hours">按小时滑动冷却（满指定小时后重新发引流）</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>按小时冷却时长（仅滑动冷却模式生效，默认 24）</span>
+              <input type="number" id="set-cooldown-hours" min="1" max="720" />
+            </label>
+            <label class="field checkbox-field">
+              <input type="checkbox" id="set-followup-enabled" />
+              <span>启用冷却期后续消息兜底回复（保 100% 回复率）</span>
+            </label>
+            <label class="field">
+              <span>单客户每日兜底上限（0 = 不限次，始终保证我方收尾）</span>
+              <input type="number" id="set-followup-max" min="0" max="500" />
+            </label>
+            <label class="field">
+              <span>连续发送异常自动暂停阈值（次）</span>
+              <input type="number" id="set-max-errors" min="1" max="20" />
+            </label>
+          </div>
+        </div>
+
+        <div class="card tip-card">
+          <h3>挂机防休眠与防窗口遮挡彻底设置（重要）</h3>
+          <p><strong>1. 关闭窗口遮挡降频（解决切到 Office / 其他窗口后不回复）：</strong><br>
+          在浏览器地址栏打开 <code>chrome://flags/#calculate-native-win-occlusion</code>（Edge 为 <code>edge://flags/#calculate-native-win-occlusion</code>），将 <strong>Calculate window occlusion on Windows</strong> 设为 <code>Disabled</code> 后重启浏览器。关闭后即使 Office 全屏盖住浏览器，美团页面也不会被降频假死。</p>
+          <p><strong>2. 关闭内存节省睡眠（解决开很多标签页后不回复）：</strong><br>
+          在 <code>chrome://settings/performance</code>（Edge 为 <code>edge://settings/system</code>）的「始终使这些网站保持活动状态 / 从不使这些站点进入睡眠状态」添加 <code>meituan.com</code> 与 <code>dianping.com</code>，并尽量点击侧边栏「独立挂机窗」让美团页独占一个非最小化窗口。</p>
+          <p><strong>3. 无痕模式启用：</strong><br>
+          若要在无痕/InPrivate 窗口使用，需到 <code>chrome://extensions</code> -> 本扩展「详情」手动打开 <strong>「在无痕模式下启用」</strong> 并重新登录美团。</p>
+        </div>
+      </section>
+
+      <!-- Tab 2: WeChat Pool -->
+      <section class="tab-panel" id="tab-wechat">
+        <div class="page-head">
+          <h1>微信号池与三种发送模式</h1>
+          <div class="head-actions">
+            <button id="reset-today-counts-btn" class="btn btn-outline">清零今日发送计数</button>
+            <button id="add-wechat-btn" class="btn btn-primary">+ 新增微信号</button>
+            <button id="save-wechat-btn" class="btn btn-primary">保存设置</button>
+          </div>
+        </div>
+        <p class="hint">支持「单条直发」、「分段拆分发送（如先发 <code>wuyougu</code>，1~3s 随机延时后再发 <code>888</code>）」、以及「先发问候语 + 1~3s 随机延时后再发微信二维码图片」。每日发送上限设为 <code>0</code> 表示不限次数。</p>
+        <div id="wechat-list" class="stack"></div>
+      </section>
+
+      <!-- Tab 3: Time Rules -->
+      <section class="tab-panel" id="tab-timerules">
+        <div class="page-head">
+          <h1>分时段排班路由（支持跨天）</h1>
+          <button id="add-rule-btn" class="btn btn-primary">+ 新增时段规则</button>
+        </div>
+
+        <div class="card">
+          <div class="form-grid">
+            <label class="field">
+              <span>未命中任何时段时的行为</span>
+              <select id="set-unmatched-behavior">
+                <option value="pause">暂停下发微信号</option>
+                <option value="fallback_wechat">使用指定兜底微信号</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>兜底微信号</span>
+              <select id="set-fallback-wechat"></select>
+            </label>
+          </div>
+        </div>
+
+        <div id="timerules-list" class="stack"></div>
+      </section>
+
+      <!-- Tab 4: Follow-up & Blacklist -->
+      <section class="tab-panel" id="tab-followup">
+        <h1>关键词回复、兜底话术与客户名单</h1>
+
+        <div class="card">
+          <div class="page-head" style="margin-bottom:8px;">
+            <h3 style="margin:0;">兜底一：关键词触发回复（命中关键词时使用专属话术）</h3>
+            <button id="add-keyword-rule-btn" class="btn btn-primary btn-sm">+ 新增关键词规则</button>
+          </div>
+          <p class="hint">客户今日已发过微信号后，若追问内容命中以下关键词，则发送对应规则的话术（可写多行，每次随机不重复），不会使用通用兜底话术。</p>
+          <div id="keyword-rules-list" class="stack"></div>
+        </div>
+
+        <div class="card">
+          <h3>兜底二：通用兜底回复（未命中关键词时使用，每行一条）</h3>
+          <p class="hint">客户未命中任何关键词规则时，不论问什么内容，均从此处随机抽取一句与上一句不重复的话术回复，确保我方始终收尾。</p>
+          <textarea id="set-followup-templates" rows="6"></textarea>
+        </div>
+
+        <div class="card">
+          <h3>首响触发条件与关键词</h3>
+          <div class="form-grid">
+            <label class="field">
+              <span>首响触发范围</span>
+              <select id="set-keyword-mode">
+                <option value="all">所有客户首条咨询一律回复</option>
+                <option value="keywords">仅当消息包含指定触发词时回复</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>触发关键词（逗号分隔）</span>
+              <input type="text" id="set-trigger-keywords" placeholder="例如：微信,联系,价格,预约" />
+            </label>
+          </div>
+        </div>
+
+        <div class="card grid-2">
+          <div>
+            <h3>客户黑名单（每行一个昵称或ID）</h3>
+            <p class="hint">命中黑名单的客户将完全不自动回复。</p>
+            <textarea id="set-blacklist" rows="5" placeholder="例如：测试账号"></textarea>
+          </div>
+          <div>
+            <h3>客户白名单（留空表示不限制）</h3>
+            <p class="hint">若填写了白名单，仅对白名单内客户自动回复（测试验证专用）。</p>
+            <textarea id="set-whitelist" rows="5" placeholder="留空即对所有非黑名单客户生效"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 5: Selectors & Import/Export -->
+      <section class="tab-panel" id="tab-selectors">
+        <div class="page-head">
+          <h1>美团开店宝 DOM 元素适配</h1>
+          <button id="reset-selectors-btn" class="btn btn-outline">恢复默认选择器</button>
+        </div>
+        <p class="hint">如遇美团开店宝前端改版导致无法识别消息或输入框，可点击「在开店宝页面点选」直接鼠标点选页面元素自动更新，或手动修改 CSS 选择器。</p>
+        <div id="selectors-list" class="card stack"></div>
+
+        <div class="card">
+          <h3>配置导出 / 导入（JSON）</h3>
+          <div class="head-actions">
+            <button id="export-config-btn" class="btn btn-outline">导出全部配置</button>
+            <label class="btn btn-outline file-btn">
+              导入配置 JSON
+              <input type="file" id="import-config-input" accept=".json" hidden />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 6: Phase 2 WeChat & iOS Bark Notify -->
+      <section class="tab-panel" id="tab-notify">
+        <h1>第二期：iOS 强响铃与企业微信私信通知</h1>
+        <div class="card tip-card">
+          <p><strong>专治 iPhone 微信加好友无声漏单：</strong>美团插件自动下发微信号/二维码后，立即通过 <strong>MTPlung-in-Wechat 通知网关</strong> 向当班客服推送 <strong>Bark iOS 强响铃（支持 30 秒来电式响铃、点击跳转微信、P0 破静音）</strong> 与 <strong>企业微信自建应用私信</strong>，并可延迟 N 秒二次提醒查看「新的朋友」。</p>
+        </div>
+
+        <div class="card">
+          <h3>总控与推送模式</h3>
+          <div class="form-grid">
+            <label class="field checkbox-field full-span">
+              <input type="checkbox" id="notify-enabled" />
+              <span>开启二期实时通知推送</span>
+            </label>
+            <label class="field full-span">
+              <span>通知发送模式</span>
+              <select id="notify-mode">
+                <option value="gateway">推荐：MTPlung-in-Wechat 中转网关（企微私信 + Bark 强响铃 + 延迟二次提醒）</option>
+                <option value="direct_bark">直连 Bark（零服务器备用，仅 iPhone APNs 强响铃）</option>
+                <option value="wecom_webhook">企业微信群机器人 Webhook</option>
+                <option value="pushplus">PushPlus 服务号推送</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="card" id="notify-gateway-box">
+          <div class="page-head" style="margin-bottom:8px;">
+            <h3 style="margin:0;">通知网关连接配置（MTPlung-in-Wechat）</h3>
+            <div class="head-actions">
+              <button id="reload-ext-btn" class="btn btn-outline btn-sm" title="重新加载扩展后台脚本">重载扩展后台</button>
+              <button id="check-gateway-btn" class="btn btn-outline btn-sm">检测网关连通性</button>
+              <button id="open-gateway-console-btn" class="btn btn-outline btn-sm">打开网关控制台</button>
+              <button id="test-notify-lead-btn" class="btn btn-primary btn-sm">测试新客响铃</button>
+              <button id="test-notify-critical-btn" class="btn btn-danger-outline btn-sm">测试 P0 破静音</button>
+            </div>
+          </div>
+          <div class="form-grid">
+            <label class="field">
+              <span>网关服务地址（例如 http://192.168.100.11:3890）</span>
+              <input type="text" id="notify-gateway-url" placeholder="http://192.168.100.11:3890" />
+            </label>
+            <label class="field">
+              <span>网关访问密钥（API Secret）</span>
+              <input type="password" id="notify-gateway-secret" placeholder="mt-notify-secret-2026" />
+            </label>
+          </div>
+        </div>
+
+        <div id="notify-test-result" class="card hidden" style="padding:10px 14px;font-size:13px;"></div>
+
+        <div class="card hidden" id="notify-direct-bark-box">
+          <div class="page-head" style="margin-bottom:8px;">
+            <h3 style="margin:0;">直连 Bark 配置（零服务器模式）</h3>
+            <div class="head-actions">
+              <button id="test-bark-lead-btn" class="btn btn-outline btn-sm">测试新客响铃</button>
+              <button id="test-bark-critical-btn" class="btn btn-danger-outline btn-sm">测试 P0 破静音</button>
+            </div>
+          </div>
+          <div class="form-grid">
+            <label class="field">
+              <span>Bark 服务器地址</span>
+              <input type="text" id="notify-bark-server" placeholder="https://api.day.app" />
+            </label>
+            <label class="field">
+              <span>默认 iPhone Bark Key（或完整 URL）</span>
+              <input type="text" id="notify-bark-key" placeholder="粘贴 Bark App 中的 Device Key" />
+            </label>
+            <label class="field">
+              <span>新客默认铃声</span>
+              <input type="text" id="notify-bark-sound" placeholder="minuet" />
+            </label>
+            <label class="field">
+              <span>P0 告警破静音铃声</span>
+              <input type="text" id="notify-bark-critical-sound" placeholder="alarm" />
+            </label>
+            <label class="field checkbox-field">
+              <input type="checkbox" id="notify-bark-call" />
+              <span>开启 30 秒持续来电响铃（call=1）</span>
+            </label>
+            <label class="field checkbox-field">
+              <input type="checkbox" id="notify-bark-open-wechat" />
+              <span>点击通知直接打开微信（weixin://）</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card hidden" id="notify-legacy-box">
+          <h3>Webhook / Token 直连配置</h3>
+          <div class="form-grid">
+            <label class="field full-span">
+              <span>企业微信群机器人 Webhook 地址或 PushPlus Token</span>
+              <input type="text" id="notify-webhook-token" placeholder="https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=..." />
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>触发场景与防漏单二次提醒</h3>
+          <div class="form-grid">
+            <label class="field checkbox-field full-span">
+              <input type="checkbox" id="notify-event-new" />
+              <span>美团自动下发微信号/二维码后，立即推送提醒给当班客服</span>
+            </label>
+            <label class="field checkbox-field">
+              <input type="checkbox" id="notify-second-enabled" />
+              <span>开启延迟二次提醒（催促查看微信「新的朋友」）</span>
+            </label>
+            <label class="field">
+              <span>二次提醒延迟（秒，默认 30）</span>
+              <input type="number" id="notify-second-delay" min="5" max="600" />
+            </label>
+            <label class="field checkbox-field full-span">
+              <input type="checkbox" id="notify-event-critical" />
+              <span>P0 紧急告警强制破静音推送（掉登录 / 连续风控 / 微信号额度耗尽）</span>
+            </label>
+            <label class="field checkbox-field full-span">
+              <input type="checkbox" id="notify-event-followup" />
+              <span>客户今日已发过微信号后，后续追问兜底回复时也推送通知（用老测试号复测时可开启）</span>
+            </label>
+            <label class="field checkbox-field">
+              <input type="checkbox" id="notify-event-keyword" />
+              <span>客户兜底追问命中人工加急关键词时推送提醒</span>
+            </label>
+            <label class="field">
+              <span>同客户通知冷却时间（分钟，0=不冷却）</span>
+              <input type="number" id="notify-cooldown" min="0" max="120" />
+            </label>
+            <label class="field full-span">
+              <span>人工加急关键词（逗号分隔，仅开启上方选项后生效）</span>
+              <input type="text" id="notify-urgent-keywords" placeholder="退款,投诉,差评,急,马上" />
+            </label>
+          </div>
+          <div style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <button id="clear-notify-cooldown-btn" class="btn btn-outline btn-sm">清空客户冷却与通知冷却（便于老账号复测）</button>
+            <span class="hint">提示：同一测试号今天若已下发过微信号，后续发消息默认走兜底不触发新客推送；点击此按钮可立即重置以便复测。</span>
+          </div>
+        </div>
+
+        <div class="card tip-card">
+          <h3>推送匹配规则说明（按微信号自动精准路由）</h3>
+          <p>插件下发微信号/二维码后，会自动将本次下发的 <strong>微信号（wechatId）</strong> 传给通知网关。只需在网关控制台的「值班客服名单」中，为每位客服填入绑定的微信号、iPhone Bark Key 和企业微信 UserID，即可自动精准推送，无需额外配置分时段路由。</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../shared/constants.js"></script>
+  <script src="../shared/utils.js"></script>
+  <script src="../shared/idb.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

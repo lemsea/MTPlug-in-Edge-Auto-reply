@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>美团开店宝 IM 本地模拟测试台</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; display: flex; height: 100vh; background: #f3f4f6; color: #111827; }
+    .sessions { width: 260px; background: #fff; border-right: 1px solid #e5e7eb; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .sessions-title { font-size: 13px; font-weight: 700; color: #6b7280; margin-bottom: 4px; }
+    .session-item { padding: 10px 12px; border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; border: 1px solid transparent; }
+    .session-item:hover { background: #f9fafb; }
+    .session-item.active { background: #fef3c7; border-color: #fcd34d; font-weight: 600; }
+    .unread-count { background: #ef4444; color: #fff; border-radius: 999px; padding: 1px 7px; font-size: 12px; }
+    .chat { flex: 1; display: flex; flex-direction: column; }
+    .chat-header { background: #fff; padding: 12px 18px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .customer-title { font-size: 16px; font-weight: 700; }
+    .sim-toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .banner-area { padding: 0 16px; }
+    .sim-notice { margin-top: 10px; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; display: none; }
+    .sim-notice.show { display: flex; justify-content: space-between; align-items: center; }
+    .sim-notice.warn { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .message-list { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .message-item { max-width: 68%; padding: 10px 14px; border-radius: 10px; font-size: 14px; line-height: 1.5; }
+    .message-item.is-customer { align-self: flex-start; background: #fff; border: 1px solid #e5e7eb; }
+    .message-item.is-merchant { align-self: flex-end; background: #fde68a; }
+    .message-time { font-size: 11px; color: #6b7280; margin-top: 4px; text-align: right; }
+    .qr-thumb { max-width: 140px; border-radius: 6px; margin-top: 6px; display: block; border: 1px solid #e5e7eb; }
+    .composer { background: #fff; border-top: 1px solid #e5e7eb; padding: 12px 16px; display: flex; gap: 10px; align-items: center; }
+    textarea { flex: 1; height: 60px; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-family: inherit; font-size: 14px; resize: none; }
+    button { padding: 7px 12px; border: none; border-radius: 8px; background: #f59e0b; color: #111827; font-weight: 600; cursor: pointer; font-size: 12px; }
+    button.secondary { background: #f3f4f6; border: 1px solid #d1d5db; }
+    button.danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+  </style>
+</head>
+<body>
+  <aside class="sessions" data-testid="session-list">
+    <div class="sessions-title">模拟会话列表</div>
+    <div class="session-item active" data-testid="session-item" data-customer-id="mock_zhangsan">
+      <span class="customer-name" data-testid="session-name">张三</span>
+      <span class="unread-count" data-testid="unread-badge">1</span>
+    </div>
+    <div class="session-item" data-testid="session-item" data-customer-id="mock_lisi">
+      <span class="customer-name" data-testid="session-name">李四</span>
+    </div>
+    <div class="session-item" data-testid="session-item" data-customer-id="mock_wangwu">
+      <span class="customer-name" data-testid="session-name">王五</span>
+    </div>
+  </aside>
+
+  <main class="chat">
+    <div class="chat-header">
+      <div>
+        <span class="customer-title" data-testid="active-customer-name" id="active-name">张三</span>
+        <span style="font-size:12px;color:#6b7280;margin-left:8px;">(开店宝模拟测试环境)</span>
+      </div>
+      <div class="sim-toolbar">
+        <button id="sim-customer-btn" type="button">模拟客户发消息</button>
+        <button id="sim-typing-btn" class="secondary" type="button">模拟人工输入草稿</button>
+        <button id="sim-disconnect-btn" class="secondary" type="button">模拟页面断线提示</button>
+        <button id="sim-risk-btn" class="danger" type="button">模拟风控拦截</button>
+        <button id="sim-login-btn" class="danger" type="button">模拟掉登录提示</button>
+        <button id="clear-notice-btn" class="secondary" type="button">清除异常提示</button>
+        <button id="reset-cooldown-btn" class="secondary" type="button">重置测试冷却</button>
+        <button id="clear-chat-btn" class="secondary" type="button">清空消息</button>
+      </div>
+    </div>
+
+    <div class="banner-area">
+      <div id="plugin-diag-bar" style="margin-top:10px;padding:8px 12px;border-radius:8px;font-size:12px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;display:flex;justify-content:space-between;align-items:center;">
+        <span id="plugin-diag-text">正在检测插件连接状态...</span>
+      </div>
+      <div id="sim-notice" class="sim-notice warn">
+        <span id="sim-notice-text"></span>
+      </div>
+    </div>
+
+    <div class="message-list" data-testid="message-list" id="msg-list">
+      <div class="message-item is-customer" data-testid="message-item" data-role="customer">
+        <div class="message-content" data-testid="message-text">你好，请问怎么预约？</div>
+        <div class="message-time" data-testid="message-time">10:00</div>
+      </div>
+    </div>
+
+    <div class="composer">
+      <input type="file" accept="image/*" data-testid="image-upload" id="img-input" />
+      <textarea class="chat-input" data-testid="chat-input" id="chat-input" placeholder="输入回复..."></textarea>
+      <button class="send-btn" data-testid="send-btn" id="send-btn" type="button">发送</button>
+    </div>
+  </main>
+
+  <script src="mock-kaidianbao.js"></script>
+</body>
+</html>

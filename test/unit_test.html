@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>MTPlug-in 核心逻辑自测</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 32px auto; padding: 0 16px; }
+    .pass { color: #059669; }
+    .fail { color: #dc2626; font-weight: bold; }
+    pre { background: #f3f4f6; padding: 12px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h1>MTPlug-in 核心模块测试结果</h1>
+  <ul id="results"></ul>
+
+  <script src="../src/shared/constants.js"></script>
+  <script src="../src/shared/utils.js"></script>
+  <script src="../src/shared/routing.js"></script>
+  <script>
+    const { randomDelayMs, hashFingerprint, pickNonRepeatingTemplate } = globalThis.MTPlugin.UTILS;
+    const { isTimeInRule, selectWechatAccount } = globalThis.MTPlugin.ROUTING;
+    const { DEFAULT_WECHAT_POOL, DEFAULT_TIME_RULES, DEFAULT_SETTINGS } = globalThis.MTPlugin.CONSTANTS;
+
+    const results = [];
+    function assert(name, cond, detail = '') {
+      results.push({ name, pass: Boolean(cond), detail });
+    }
+
+    // 1. Random delay range check (1000 ~ 3000ms, non-fixed)
+    const samples = Array.from({ length: 30 }, () => randomDelayMs(1000, 3000));
+    const allInRange = samples.every((v) => v >= 1000 && v <= 3000);
+    const uniqueCount = new Set(samples).size;
+    assert('1~3秒随机延时采样在 [1000, 3000] 且非固定值', allInRange && uniqueCount > 5, `样本数30, 唯一值${uniqueCount}`);
+
+    // 2. Cross-day time rule matching (18:00 ~ 09:00)
+    const nightRule = DEFAULT_TIME_RULES[1];
+    assert('跨天夜间规则命中 23:30', isTimeInRule(nightRule, new Date('2026-12-05T23:30:00')));
+    assert('跨天夜间规则命中次日 02:15', isTimeInRule(nightRule, new Date('2026-12-06T02:15:00')));
+    assert('跨天夜间规则不命中 12:00', !isTimeInRule(nightRule, new Date('2026-12-05T12:00:00')));
+
+    // 3. Round-robin routing
+    const sel1 = selectWechatAccount({
+      wechatPool: DEFAULT_WECHAT_POOL,
+      timeRules: DEFAULT_TIME_RULES,
+      settings: DEFAULT_SETTINGS,
+      roundRobinIndexMap: {},
+      now: new Date('2026-12-05T21:00:00')
+    });
+    const sel2 = selectWechatAccount({
+      wechatPool: DEFAULT_WECHAT_POOL,
+      timeRules: DEFAULT_TIME_RULES,
+      settings: DEFAULT_SETTINGS,
+      roundRobinIndexMap: sel1.nextRoundRobinMap,
+      now: new Date('2026-12-05T21:01:00')
+    });
+    assert('晚班时段轮询依次切换 wx_2 和 wx_3', sel1.ok && sel2.ok && sel1.account.id === 'wx_2' && sel2.account.id === 'wx_3');
+
+    // 4. Unicode fingerprint stability
+    const fpA = hashFingerprint('cust_张三', '你好，请问怎么预约？', '10:00#1');
+    const fpB = hashFingerprint('cust_张三', '你好，请问怎么预约？', '10:00#1');
+    const fpC = hashFingerprint('cust_张三', '你好，请问怎么预约？', '10:01#1');
+    assert('中文消息指纹稳定性与唯一性', fpA === fpB && fpA !== fpC, `${fpA} vs ${fpC}`);
+
+    // 5. Non-repeating follow-up template
+    const tplList = ['A', 'B', 'C'];
+    const picked = Array.from({ length: 15 }, () => pickNonRepeatingTemplate(tplList, 'A'));
+    assert('兜底话术不与上一句重复', picked.every((p) => p !== 'A'));
+
+    const ul = document.getElementById('results');
+    results.forEach((r) => {
+      const li = document.createElement('li');
+      li.className = r.pass ? 'pass' : 'fail';
+      li.textContent = `${r.pass ? 'PASS' : 'FAIL'} - ${r.name}${r.detail ? ' (' + r.detail + ')' : ''}`;
+      ul.appendChild(li);
+    });
+  </script>
+</body>
+</html>

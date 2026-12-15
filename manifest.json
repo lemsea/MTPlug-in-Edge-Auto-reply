@@ -1,0 +1,65 @@
+{
+  "manifest_version": 3,
+  "name": "美团开店宝客服自动回复助手",
+  "version": "1.2.3",
+  "incognito": "spanning",
+  "description": "美团开店宝网页端客服实时监测与自动回复插件：15分钟安全刷新防超时、1~3秒随机延时、分段微信号与先问候再发二维码、冷却期全消息兜底回复及分时段派号。",
+  "permissions": [
+    "storage",
+    "alarms",
+    "notifications",
+    "sidePanel",
+    "tabs",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://*.meituan.com/*",
+    "https://*.dianping.com/*",
+    "https://api.day.app/*",
+    "https://qyapi.weixin.qq.com/*",
+    "https://www.pushplus.plus/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*",
+    "http://192.168.100.11/*"
+  ],
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "src/background/service_worker.js"
+  },
+  "action": {
+    "default_title": "美团开店宝自动回复助手",
+    "default_popup": "src/popup/popup.html"
+  },
+  "side_panel": {
+    "default_path": "src/sidepanel/sidepanel.html"
+  },
+  "options_page": "src/options/options.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.meituan.com/*",
+        "https://*.dianping.com/*",
+        "http://localhost/*/mock-kaidianbao.html",
+        "http://127.0.0.1/*/mock-kaidianbao.html",
+        "file:///*/mock-kaidianbao.html"
+      ],
+      "js": [
+        "src/shared/constants.js",
+        "src/shared/utils.js",
+        "src/shared/routing.js",
+        "src/shared/storage.js",
+        "src/shared/notification_dispatcher.js",
+        "src/content/dom_adapter.js",
+        "src/content/element_picker.js",
+        "src/content/reply_engine.js",
+        "src/content/main.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ]
+}

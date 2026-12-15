@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>美团开店宝助手</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup">
+    <div class="top">
+      <div>
+        <h1>美团开店宝助手</h1>
+        <div id="pop-status" class="status">加载中...</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="pop-toggle" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-box">
+        <span class="k">刷新倒计时</span>
+        <span class="v" id="pop-countdown">--:--</span>
+      </div>
+      <div class="info-box">
+        <span class="k">当前时段</span>
+        <span class="v" id="pop-slot">--</span>
+      </div>
+      <div class="info-box">
+        <span class="k">今日引流</span>
+        <span class="v" id="pop-lead">0</span>
+      </div>
+      <div class="info-box">
+        <span class="k">今日兜底</span>
+        <span class="v" id="pop-followup">0</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="open-sidepanel-btn" class="btn primary">打开侧边栏控制台</button>
+      <button id="pop-refresh-btn" class="btn secondary">立即安全刷新开店宝</button>
+      <button id="pop-options-btn" class="btn ghost">微信号 / 时段 / 二维码设置</button>
+    </div>
+  </div>
+
+  <script src="../shared/constants.js"></script>
+  <script src="../shared/utils.js"></script>
+  <script src="../shared/routing.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
