@@ -1,6 +1,6 @@
 # 美团开店宝网页端客服实时监测与自动回复浏览器插件（v1.1.0）
 
-基于 Chromium **Manifest V3**（支持 Microsoft Edge 与 Google Chrome）构建，围绕 [PRD.md](file:///c:/Users/LEMSEA/Documents/Gemini/MTPlug-in/PRD.md)（v1.5）第一期规格实现并已通过线上实测，同时预留第二期「微信实时通知客服」事件钩子。开发协作与防 AI 幻觉约束见 [ANTI_HALLUCINATION.md](file:///c:/Users/LEMSEA/Documents/Gemini/MTPlug-in/ANTI_HALLUCINATION.md)。
+基于 Chromium **Manifest V3**（支持 Microsoft Edge 与 Google Chrome）构建，围绕 [PRD.md](file:///c:/Users/LEMSEA/Documents/Gemini/MTPlug-in/PRD.md)（v1.5）第一期规格实现并已通过线上实测，同时预留第二期「微信实时通知客服」事件钩子。
 
 ## 核心功能特性
 
