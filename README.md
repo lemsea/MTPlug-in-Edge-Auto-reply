@@ -21,7 +21,7 @@
 MTPlug-in/
 ├── manifest.json                         # Edge/Chrome Manifest V3 配置文件 (v1.1.0)
 ├── PRD.md                                # 产品需求文档 (v1.5 线上实测基线)
-├── ANTI_HALLUCINATION.md                 # AI 开发防幻觉与架构约束手册
+├── Auto_Reply.md                         # 接入AI防幻觉自动回复
 ├── README.md                             # 使用与安装指南
 ├── src/
 │   ├── shared/
